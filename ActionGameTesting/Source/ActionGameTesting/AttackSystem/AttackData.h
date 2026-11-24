@@ -18,4 +18,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	UAnimMontage* Animation;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	int StartupFrames;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	int ActiveFrames;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	int RecoveryFrames;
 };
