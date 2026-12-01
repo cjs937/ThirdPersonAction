@@ -37,6 +37,7 @@ bool FNenGameplayTagsStartingTagsExistTest::RunTest(const FString& Parameters)
 		{ Hands_Busy_Left, TEXT("Hands.Busy.Left") },
 		{ Status_Shocked, TEXT("Status.Shocked") },
 		{ Status_Stunned, TEXT("Status.Stunned") },
+		{ Status_Dead, TEXT("Status.Dead") },
 		{ Limb_Hand_Right, TEXT("Limb.Hand.Right") },
 		{ Limb_Hand_Left, TEXT("Limb.Hand.Left") },
 		{ Limb_Foot_Right, TEXT("Limb.Foot.Right") },

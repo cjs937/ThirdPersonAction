@@ -33,6 +33,7 @@ namespace NenGameplayTags
 	// Status
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Shocked, "Status.Shocked", "Affected by static shock.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Stunned, "Status.Stunned", "Stunned and cannot act.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Dead, "Status.Dead", "Health reached 0.");
 
 	// Limb
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Limb_Hand_Right, "Limb.Hand.Right", "Right hand hitbox.");
