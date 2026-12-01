@@ -18,7 +18,10 @@ public class ActionGameTesting : ModuleRules
 			"StateTreeModule",
 			"GameplayStateTreeModule",
 			"UMG",
-			"Slate"
+			"Slate",
+			"GameplayAbilities",
+			"GameplayTags",
+			"GameplayTasks"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[] { });
@@ -37,7 +40,15 @@ public class ActionGameTesting : ModuleRules
 			"ActionGameTesting/Variant_SideScrolling/AI",
 			"ActionGameTesting/Variant_SideScrolling/Gameplay",
 			"ActionGameTesting/Variant_SideScrolling/Interfaces",
-			"ActionGameTesting/Variant_SideScrolling/UI"
+			"ActionGameTesting/Variant_SideScrolling/UI",
+			"ActionGameTesting/Core",
+			"ActionGameTesting/Input",
+			"ActionGameTesting/Abilities",
+			"ActionGameTesting/Attributes",
+			"ActionGameTesting/Combat",
+			"ActionGameTesting/Characters",
+			"ActionGameTesting/Data",
+			"ActionGameTesting/Tests"
 		});
 
 		// Uncomment if you are using Slate UI
