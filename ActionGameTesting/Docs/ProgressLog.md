@@ -4,6 +4,40 @@ Newest entries first. Each entry: date, task, what was built, which acceptance c
 
 ---
 
+## 2026-12-02: Task 03 Input config and input buffer
+
+**Built**
+- `Input/NenInputConfig.h`: `UNenInputConfig` (`UDataAsset`), a list of {`UInputAction`, input tag} pairs.
+- `Input/NenInputBuffer.h/.cpp`: `FNenInputBuffer`, a plain struct that holds the queue and its rules, so tests can drive it with fake timestamps.
+  - Processes entries oldest first and drops anything older than the window, measured in frames.
+  - A failed press stays queued and is retried. A release waits behind a still-buffered press of the same tag.
+  - A new press replaces the older press of the same tag, along with any release queued before it. That stale release belonged to the old press and would otherwise cut the new hold short.
+- `Input/NenInputBufferComponent.h/.cpp`: `UNenInputBufferComponent`.
+  - `BufferInput(Tag, bPressed)` tracks held tags and queues the input.
+  - Its tick processes the queue against the ASC. `BufferWindowFrames` is editable and defaults to 8.
+  - The ASC's tick has this component's tick as a prerequisite, so buffered inputs are handled before abilities update.
+  - Only local input bindings feed it, so it only does work on the owning client.
+- `UNenAbilitySystemComponent` gained input routing:
+  - `FindAbilitySpecForInputTag` looks the ability up by the input tag in the spec's dynamic source tags.
+  - `TryAbilityInputPressed` forwards the press if the ability is active, otherwise tries to activate it.
+  - `AbilityInputReleased` forwards the release.
+  - `AbilitySpecInputPressed/Released` overrides invoke the replicated InputPressed/InputReleased events with the running instance's prediction key, as Lyra does, so `WaitInputPress` and `WaitInputRelease` fire.
+- `ANenCharacter` has an `InputBuffer` component and an editable `InputConfig`. `SetupPlayerInputComponent` binds every config entry: Started buffers a press, Completed buffers a release. Nothing in `AActionPlayerController` changed.
+- `Core/NenCombatTiming.h`: `NenCombatTiming::FramesPerSecond = 60` and `SecondsToFrames()`. Spec 04 says this constant lives in a small `NenCombatTiming.h`. I created it now because the buffer needs it, and spec 04 should reuse it.
+
+**Acceptance criteria**
+- An automation test covers expiry and ordering with fake timestamps: **pass**. The tests are `ActionGameTesting.InputBuffer.Expiry`, `.FiresWhenAllowed` and `.Ordering`.
+- A press older than 8 frames is dropped silently: **pass** (`Expiry`).
+- A press during the last 8 frames of recovery activates on the first allowed frame: **pass at buffer level** (`FiresWhenAllowed`, which retries every frame and fires on the first frame the press is allowed). It needs a real ability (task 04/05) to check end to end.
+- Press then release in one window gives a tap (activate, then release forwarded): **pass at buffer level** (`Ordering`).
+- Holding then releasing a running ability's input fires its `WaitInputRelease`: **implemented, not yet testable**. No abilities exist and none are granted until task 04.
+
+**Editor work for you**
+- Create the ability input actions (Hand Right/Left, Body, Slot4, Ultimate, Light, Heavy, Grab, Output Up/Down) and add them to a mapping context in the controller's `DefaultMappingContexts`.
+- Create a `UNenInputConfig` asset mapping each action to its `Input.*` tag, and assign it to the character's `InputConfig`. Don't put Jump, Dash, Move, Look, Slide or Lock-on in it.
+
+---
+
 ## 2026-12-01: Task 02 Character, ASC and attributes
 
 **Built**

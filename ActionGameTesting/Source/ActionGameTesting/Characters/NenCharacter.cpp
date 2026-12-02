@@ -4,6 +4,9 @@
 #include "Abilities/NenAbilitySystemComponent.h"
 #include "Attributes/NenAttributeSet.h"
 #include "Data/NenLoadout.h"
+#include "Input/NenInputBufferComponent.h"
+#include "Input/NenInputConfig.h"
+#include "EnhancedInputComponent.h"
 #include "GameplayEffect.h"
 
 ANenCharacter::ANenCharacter(const FObjectInitializer& ObjectInitializer)
@@ -16,6 +19,8 @@ ANenCharacter::ANenCharacter(const FObjectInitializer& ObjectInitializer)
 
 	// Default subobject attribute sets are registered with the ASC automatically in its InitializeComponent.
 	AttributeSet = CreateDefaultSubobject<UNenAttributeSet>(TEXT("AttributeSet"));
+
+	InputBuffer = CreateDefaultSubobject<UNenInputBufferComponent>(TEXT("InputBuffer"));
 }
 
 UAbilitySystemComponent* ANenCharacter::GetAbilitySystemComponent() const
@@ -39,6 +44,37 @@ void ANenCharacter::PawnClientRestart()
 	// Owning client: PawnClientRestart runs after the controller has acknowledged possession,
 	// which is the pawn-side equivalent of the AcknowledgePossession init point for pawn-owned ASCs.
 	AbilitySystemComponent->InitAbilityActorInfo(this, this);
+}
+
+void ANenCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	// Only ability inputs are bound here. Move, look, jump, dash, slide and lock-on stay on the controller.
+	UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	if (!EnhancedInput || !InputConfig)
+	{
+		return;
+	}
+
+	for (const FNenInputAction& Entry : InputConfig->AbilityInputActions)
+	{
+		if (Entry.InputAction && Entry.InputTag.IsValid())
+		{
+			EnhancedInput->BindAction(Entry.InputAction, ETriggerEvent::Started, this, &ANenCharacter::OnAbilityInputPressed, Entry.InputTag);
+			EnhancedInput->BindAction(Entry.InputAction, ETriggerEvent::Completed, this, &ANenCharacter::OnAbilityInputReleased, Entry.InputTag);
+		}
+	}
+}
+
+void ANenCharacter::OnAbilityInputPressed(FGameplayTag InputTag)
+{
+	InputBuffer->BufferInput(InputTag, true);
+}
+
+void ANenCharacter::OnAbilityInputReleased(FGameplayTag InputTag)
+{
+	InputBuffer->BufferInput(InputTag, false);
 }
 
 void ANenCharacter::ApplyLoadout()

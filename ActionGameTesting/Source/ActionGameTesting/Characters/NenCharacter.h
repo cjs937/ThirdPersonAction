@@ -5,12 +5,15 @@
 #include "CoreMinimal.h"
 #include "ActionCharacter/ActionCharacter.h"
 #include "AbilitySystemInterface.h"
+#include "GameplayTagContainer.h"
 #include "NenCharacter.generated.h"
 
 class UAbilitySystemComponent;
 class UNenAbilitySystemComponent;
 class UNenAttributeSet;
 class UNenLoadout;
+class UNenInputConfig;
+class UNenInputBufferComponent;
 class UGameplayEffect;
 
 /**
@@ -37,15 +40,26 @@ public:
 	UFUNCTION(BlueprintPure, Category="Nen|Attributes")
 	UNenAttributeSet* GetAttributeSet() const { return AttributeSet; }
 
+	UFUNCTION(BlueprintPure, Category="Nen|Input")
+	UNenInputBufferComponent* GetInputBuffer() const { return InputBuffer; }
+
 	// APawn interface
 	virtual void PossessedBy(AController* NewController) override;
 	virtual void PawnClientRestart() override;
+	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 
 protected:
 
 	/** Abilities and starting effects granted to this character on the server */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Nen|Abilities")
 	TObjectPtr<UNenLoadout> Loadout;
+
+	/** Ability input actions bound by this character and sent to the input buffer */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Nen|Input")
+	TObjectPtr<UNenInputConfig> InputConfig;
+
+	void OnAbilityInputPressed(FGameplayTag InputTag);
+	void OnAbilityInputReleased(FGameplayTag InputTag);
 
 private:
 
@@ -54,6 +68,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Nen|Attributes", meta=(AllowPrivateAccess="true"))
 	TObjectPtr<UNenAttributeSet> AttributeSet;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Nen|Input", meta=(AllowPrivateAccess="true"))
+	TObjectPtr<UNenInputBufferComponent> InputBuffer;
 
 	/** Set once the loadout has been applied, so re-possession doesn't stack effects */
 	bool bLoadoutApplied = false;
