@@ -51,8 +51,11 @@ Compile after every meaningful change and fix all errors and new warnings before
 ```
 "C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat" ActionGameTestingEditor Win64 Development -Project="F:\Documents\Repos\ThirdPersonAction\ActionGameTesting\ActionGameTesting.uproject" -WaitMutex
 ```
+If possible open a terminal and dump the live build output to it.
 
 If the build still fails after 3 focused attempts, stop and log what failed and why.
+
+When waiting on a build or long-running command, always use a timeout (e.g. timeout 900 bash -c '…') and check whether the build process is still alive, not only whether a marker string appeared in a log. Never use an unbounded until/while loop.
 
 ## Tests
 
